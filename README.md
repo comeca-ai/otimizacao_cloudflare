@@ -10,6 +10,7 @@ Princípio: **manter só o que está funcionando**. Nada é removido sem backup 
 |---|---|
 | [docs/01-inventario.md](docs/01-inventario.md) | Tudo que existe na conta, classificado em usado / revisar / não usado / quebrado, com evidência de 30 dias |
 | [docs/02-plano-de-acao.md](docs/02-plano-de-acao.md) | Visão por serviço, o que impede o plano gratuito, correções, segurança, limpeza e custo |
+| [docs/04-comeca-ai.md](docs/04-comeca-ai.md) | Auditoria do comeca.ai (02/12/2026): o que quebrou com o Workers Free, decisão Free x Paid, 37 ações priorizadas, inventário de hostnames |
 | [docs/03-ambientes-nao-prod.md](docs/03-ambientes-nao-prod.md) | Detalhe dos ambientes homolog/poc/teste, o que foi removido e o que se propõe |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Registro cronológico de cada ação executada na conta, com backup e verificação |
 | [scripts/collect.sh](scripts/collect.sh) | Snapshot somente leitura da conta via API |
