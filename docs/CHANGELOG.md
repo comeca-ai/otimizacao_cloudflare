@@ -2,6 +2,20 @@
 
 Tudo que foi feito na conta Cloudflare, em ordem cronológica. Cada entrada diz **o que**, **onde** e **por quê**.
 
+## 2026-12-02
+
+### Incidente: campus comeca.ai não envia códigos de acesso
+
+- **Sintoma (relatado pelo dono):** o campus (`www.comeca.ai/plataforma`) não envia o e-mail com o link/código de acesso.
+- **Causa:** em **28/11/2026** a assinatura **Workers Paid** saiu da conta (`/accounts/{id}/subscriptions` só lista `r2_paid`; a API de Containers recusa por plano; última fatura 28/11, US$ 23,86). No **Workers Free**, Email Sending só entrega para *endereços de destino verificados* da conta; qualquer outro destinatário retorna `E_RECIPIENT_PLAN_RESTRICTED` (developers.cloudflare.com/email-service/platform/pricing/, página de 24/11/2026).
+- **Caminho:** o app do campus (`comeca-campus-ia.jhoneme.chatgpt.site`) chama `POST /internal-email` no workers.dev do Worker `comeca-campus-gateway`, que faz `env.EMAIL.send({from: 'acesso@noreply.comeca.ai', to: <aluno>})`. O `catch` devolvia 502 sem registrar nada, então o analytics mostrava "success".
+- **Evidência:** GraphQL `emailSendingAdaptiveGroups`: último `delivered` de `noreply.comeca.ai` em **27/11**; nenhum evento depois, embora o gateway tenha recebido chamadas em 29/11.
+- **Afeta também** todos os Workers com binding `send_email`: comeca-escola, escola-classica, escola-futuro, escola-sensacionalista, escola-classica-homolog, tinhaprint, maquinaativos, maquinaativos-teste, toritamotor, grupojhon-auditoria-email, consorcio-auth-mailer.
+- **Correção recomendada:** reassinar Workers Paid (US$ 5/mês, inclui 3.000 e-mails/mês; em novembro foram ~45). Ação do dono no painel. Alternativa sem Paid: trocar o envio por Resend ou SES (DNS já existe em `comeca.ai`) em cada Worker que envia e-mail.
+- **Feito nesta sessão:** `comeca-campus-gateway` passou a registrar a falha de envio (`console.error('internal-email falhou', e.code, e.message)`) e a devolver `{ok:false, code}` no 502 dessa rota interna (protegida por `MAIL_GATEWAY_SECRET`). Deploy só do conteúdo (`PUT …/scripts/comeca-campus-gateway/content`, 02/12 16:47 UTC); bindings `EMAIL` e `MAIL_GATEWAY_SECRET` preservados, observability com logs ligados. Verificado: rota sem auth continua 403, `www.comeca.ai/plataforma/entrar` continua 200. Código anterior guardado fora do repo.
+- **Pendente (dono):** reassinar Workers Paid, depois pedir um código no campus com um e-mail que não seja destino verificado e confirmar a entrega.
+- Situação da conta em 02/12 (fora do incidente): 33 zonas (+6 desde 26/10), 49 Workers, 18 D1, 12 filas; `alcada.ia.br` continua sem zona; token de auditoria `morning-water-cfff` ainda ativo.
+
 ## 2026-10-26
 
 ### Auditoria (somente leitura)
